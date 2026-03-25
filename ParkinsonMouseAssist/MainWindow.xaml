@@ -1,0 +1,513 @@
+<Window x:Class="ParkinsonMouseAssist.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ParkinsonMouseAssist"
+        Height="720" Width="430"
+        MinHeight="720" MinWidth="430"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize">
+
+    <Window.Resources>
+
+        <!-- ══ Paleta Vermelho Sangue ══ -->
+        <SolidColorBrush x:Key="Base"      Color="#0D0608"/>
+        <SolidColorBrush x:Key="Mantle"    Color="#160409"/>
+        <SolidColorBrush x:Key="Surface0"  Color="#220710"/>
+        <SolidColorBrush x:Key="Surface1"  Color="#3A0D1A"/>
+        <SolidColorBrush x:Key="Overlay"   Color="#7A3040"/>
+        <SolidColorBrush x:Key="Text"      Color="#F5D0D8"/>
+        <SolidColorBrush x:Key="SubText"   Color="#C9909A"/>
+        <SolidColorBrush x:Key="Blood"     Color="#8B0000"/>
+        <SolidColorBrush x:Key="Crimson"   Color="#DC143C"/>
+        <SolidColorBrush x:Key="Rose"      Color="#FF6B7A"/>
+        <SolidColorBrush x:Key="DarkRose"  Color="#FF2040"/>
+        <SolidColorBrush x:Key="Calm"      Color="#C0392B"/>
+        <SolidColorBrush x:Key="Glow"      Color="#FF3355"/>
+
+        <!-- ══ Botão da barra de título ══ -->
+        <Style x:Key="TitleBtn" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource Overlay}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#3A0D1A"/>
+                                <Setter Property="Foreground" Value="{StaticResource Rose}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ Toggle Switch ══ -->
+        <Style x:Key="ToggleSwitch" TargetType="ToggleButton">
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Grid>
+                            <Border x:Name="Track" CornerRadius="12" Background="{StaticResource Surface1}"/>
+                            <Ellipse x:Name="Thumb" Width="18" Height="18"
+                                     Fill="{StaticResource Overlay}"
+                                     HorizontalAlignment="Left" Margin="3,0,0,0"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="{StaticResource Blood}"/>
+                                <Setter TargetName="Thumb" Property="Fill"       Value="{StaticResource Rose}"/>
+                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="Thumb" Property="Margin"     Value="0,0,3,0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ Slider vermelho ══ -->
+        <Style x:Key="FlatSlider" TargetType="Slider">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid>
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Height="6" CornerRadius="3" Background="{StaticResource Crimson}"/>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Height="6" CornerRadius="3" Background="{StaticResource Surface1}"/>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Ellipse Width="18" Height="18" Fill="{StaticResource Rose}">
+                                                    <Ellipse.Effect>
+                                                        <DropShadowEffect BlurRadius="8" ShadowDepth="0"
+                                                                          Color="#FF6B7A" Opacity="0.6"/>
+                                                    </Ellipse.Effect>
+                                                </Ellipse>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ ProgressBar ══ -->
+        <Style x:Key="TremorBar" TargetType="ProgressBar">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Border CornerRadius="4" Background="{StaticResource Surface1}" Height="8">
+                            <Border x:Name="PART_Indicator" HorizontalAlignment="Left"
+                                    CornerRadius="4" Background="{StaticResource Crimson}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
+
+    <Border CornerRadius="14" Background="{StaticResource Base}"
+            BorderBrush="{StaticResource Blood}" BorderThickness="1">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.7" Color="#8B0000"/>
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="48"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- ════ BARRA DE TÍTULO ════ -->
+            <Border Grid.Row="0" Background="{StaticResource Mantle}"
+                    CornerRadius="14,14,0,0"
+                    MouseLeftButtonDown="TitleBar_MouseDown" Cursor="SizeAll">
+                <Grid Margin="14,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- Ícone pulsante -->
+                        <Ellipse Width="10" Height="10" Margin="0,0,8,0">
+                            <Ellipse.Fill>
+                                <RadialGradientBrush>
+                                    <GradientStop Color="#FF3355" Offset="0"/>
+                                    <GradientStop Color="#8B0000" Offset="1"/>
+                                </RadialGradientBrush>
+                            </Ellipse.Fill>
+                            <Ellipse.Effect>
+                                <DropShadowEffect BlurRadius="6" ShadowDepth="0" Color="#FF3355" Opacity="0.9"/>
+                            </Ellipse.Effect>
+                        </Ellipse>
+                        <TextBlock Text="ParkinsonMouseAssist" Foreground="{StaticResource Text}"
+                                   FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Content="─" Click="BtnMinimize_Click" Style="{StaticResource TitleBtn}"
+                                Margin="0,0,4,0" ToolTip="Minimizar"/>
+                        <Button Content="✕" Click="BtnClose_Click" Style="{StaticResource TitleBtn}"
+                                ToolTip="Fechar"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ════ CONTEÚDO ════ -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden" Padding="0,0,0,4">
+                <StackPanel Margin="16,14,16,16">
+
+                    <!-- ── Card: Status ── -->
+                    <Border Background="{StaticResource Surface0}" CornerRadius="10"
+                            Padding="14,12" Margin="0,0,0,10"
+                            BorderBrush="{StaticResource Blood}" BorderThickness="0,0,0,1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Filtro de Tremor"
+                                               Foreground="{StaticResource Text}"
+                                               FontSize="14" FontWeight="SemiBold"/>
+                                    <Border Background="{StaticResource Surface1}" CornerRadius="4"
+                                            Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Ctrl + Win" Foreground="{StaticResource Rose}"
+                                                   FontSize="10" FontWeight="Medium"/>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock x:Name="TxtStatus" FontSize="11" Margin="0,3,0,0"
+                                           Foreground="{StaticResource Crimson}"/>
+                            </StackPanel>
+                            <ToggleButton x:Name="TogFilter" Grid.Column="1"
+                                          IsChecked="True" Style="{StaticResource ToggleSwitch}"
+                                          VerticalAlignment="Center"
+                                          Checked="TogFilter_Checked" Unchecked="TogFilter_Unchecked"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- ── Card: Modo Automático ── -->
+                    <Border Background="{StaticResource Surface0}" CornerRadius="10"
+                            Padding="14,12" Margin="0,0,0,10"
+                            BorderBrush="{StaticResource Blood}" BorderThickness="0,0,0,1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Modo Automático"
+                                               Foreground="{StaticResource Text}"
+                                               FontSize="14" FontWeight="SemiBold"/>
+                                    <Border Background="{StaticResource Blood}" CornerRadius="4"
+                                            Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="IA" Foreground="{StaticResource Rose}"
+                                                   FontSize="10" FontWeight="Bold"/>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="A IA ajusta o filtro automaticamente pelo tremor detectado"
+                                           Foreground="{StaticResource Overlay}" FontSize="10"
+                                           Margin="0,3,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <ToggleButton x:Name="TogAutoMode" Grid.Column="1"
+                                          IsChecked="True" Style="{StaticResource ToggleSwitch}"
+                                          VerticalAlignment="Center"
+                                          Checked="TogAutoMode_Checked" Unchecked="TogAutoMode_Unchecked"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- ── Card: Tremor Detectado + Gráfico ── -->
+                    <Border Background="{StaticResource Surface0}" CornerRadius="10"
+                            Padding="14,12" Margin="0,0,0,10"
+                            BorderBrush="{StaticResource Blood}" BorderThickness="0,0,0,1">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,8">
+                                <TextBlock Text="Análise de Movimento em Tempo Real"
+                                           Foreground="{StaticResource SubText}" FontSize="12"
+                                           FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TxtTremorLevel" HorizontalAlignment="Right"
+                                           Foreground="{StaticResource Rose}" FontSize="12" FontWeight="Bold"/>
+                            </Grid>
+
+                            <!-- Barra de nível -->
+                            <ProgressBar x:Name="PbTremor" Height="8" Minimum="0" Maximum="100"
+                                         Style="{StaticResource TremorBar}" Margin="0,0,0,8"/>
+
+                            <!-- Gráfico osciloscópio -->
+                            <Border Height="80" Background="{StaticResource Mantle}"
+                                    CornerRadius="6" BorderBrush="{StaticResource Surface1}" BorderThickness="1"
+                                    ClipToBounds="True" Margin="0,0,0,8">
+                                <Grid>
+                                    <!-- Linha de grade central -->
+                                    <Line X1="0" Y1="40" X2="500" Y2="40"
+                                          Stroke="{StaticResource Surface1}" StrokeThickness="1"
+                                          StrokeDashArray="4,4"/>
+                                    <!-- Polyline do gráfico de tremor -->
+                                    <Polyline x:Name="TremorGraph"
+                                              Stroke="{StaticResource Crimson}" StrokeThickness="1.5"
+                                              StrokeLineJoin="Round"/>
+                                    <!-- Polyline do filtro aplicado -->
+                                    <Polyline x:Name="FilteredGraph"
+                                              Stroke="{StaticResource Rose}" StrokeThickness="1.5"
+                                              StrokeLineJoin="Round" Opacity="0.7"/>
+                                    <!-- Labels -->
+                                    <TextBlock Text="BRUTO" Foreground="{StaticResource Crimson}"
+                                               FontSize="8" Margin="4,3,0,0" VerticalAlignment="Top"/>
+                                    <TextBlock Text="FILTRADO" Foreground="{StaticResource Rose}"
+                                               FontSize="8" Margin="4,0,0,4" VerticalAlignment="Bottom"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Stats de movimento -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Velocidade média -->
+                                <Border Grid.Column="0" Background="{StaticResource Mantle}"
+                                        CornerRadius="6" Padding="8,6" Margin="0,0,4,0">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <TextBlock Text="VEL. MÉDIA" Foreground="{StaticResource Overlay}"
+                                                   FontSize="8" HorizontalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtAvgSpeed" Text="0 px/s"
+                                                   Foreground="{StaticResource Rose}"
+                                                   FontSize="12" FontWeight="Bold"
+                                                   HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Oscilações por segundo -->
+                                <Border Grid.Column="1" Background="{StaticResource Mantle}"
+                                        CornerRadius="6" Padding="8,6" Margin="0,0,4,0">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <TextBlock Text="OSCILAÇÕES" Foreground="{StaticResource Overlay}"
+                                                   FontSize="8" HorizontalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtOscillations" Text="0/s"
+                                                   Foreground="{StaticResource Rose}"
+                                                   FontSize="12" FontWeight="Bold"
+                                                   HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Estabilidade -->
+                                <Border Grid.Column="2" Background="{StaticResource Mantle}"
+                                        CornerRadius="6" Padding="8,6">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <TextBlock Text="ESTABILIDADE" Foreground="{StaticResource Overlay}"
+                                                   FontSize="8" HorizontalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtStability" Text="—"
+                                                   Foreground="{StaticResource Rose}"
+                                                   FontSize="12" FontWeight="Bold"
+                                                   HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <TextBlock x:Name="TxtTremorDesc" Margin="0,8,0,0"
+                                       Foreground="{StaticResource Overlay}" FontSize="10"
+                                       Text="Mova o mouse para iniciar a análise..."/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ── Card: Intensidade do Filtro ── -->
+                    <Border Background="{StaticResource Surface0}" CornerRadius="10"
+                            Padding="14,12" Margin="0,0,0,10"
+                            BorderBrush="{StaticResource Blood}" BorderThickness="0,0,0,1">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,10">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Intensidade do Filtro"
+                                               Foreground="{StaticResource SubText}" FontSize="12"/>
+                                    <Border x:Name="BadgeAuto" Background="{StaticResource Blood}"
+                                            CornerRadius="4" Padding="5,1" Margin="8,0,0,0"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="AUTO" Foreground="{StaticResource Rose}"
+                                                   FontSize="9" FontWeight="Bold"/>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock x:Name="TxtFilterStrength" HorizontalAlignment="Right"
+                                           Foreground="{StaticResource Crimson}"
+                                           FontSize="12" FontWeight="Bold"/>
+                            </Grid>
+                            <Slider x:Name="SliderFilter" Minimum="0" Maximum="100" Value="50"
+                                    Style="{StaticResource FlatSlider}"
+                                    ValueChanged="SliderFilter_ValueChanged"/>
+                            <Grid Margin="0,6,0,0">
+                                <TextBlock Text="Suave" Foreground="{StaticResource Overlay}" FontSize="10"/>
+                                <TextBlock Text="Máximo" HorizontalAlignment="Right"
+                                           Foreground="{StaticResource Overlay}" FontSize="10"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ── Card: Área de Calibração ── -->
+                    <Border Background="{StaticResource Surface0}" CornerRadius="10"
+                            Padding="14,12" Margin="0,0,0,10"
+                            BorderBrush="{StaticResource Blood}" BorderThickness="0,0,0,1">
+                        <StackPanel>
+                            <TextBlock Text="Área de Calibração" Foreground="{StaticResource SubText}"
+                                       FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <TextBlock Text="Mova o mouse sobre os alvos para testar o filtro."
+                                       Foreground="{StaticResource Overlay}" FontSize="10"
+                                       TextWrapping="Wrap" Margin="0,0,0,8"/>
+
+                            <Border Height="130" Background="{StaticResource Mantle}"
+                                    CornerRadius="8" BorderBrush="{StaticResource Surface1}" BorderThickness="1"
+                                    ClipToBounds="True">
+                                <Canvas x:Name="CalibCanvas"
+                                        MouseMove="CalibCanvas_MouseMove"
+                                        MouseEnter="CalibCanvas_MouseEnter"
+                                        MouseLeave="CalibCanvas_MouseLeave">
+
+                                    <Grid Canvas.Left="20"  Canvas.Top="20"  Width="34" Height="34">
+                                        <Ellipse Fill="#308B0000" Stroke="{StaticResource Crimson}" StrokeThickness="2"/>
+                                        <TextBlock Text="+" Foreground="{StaticResource Crimson}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   FontSize="16" FontWeight="Bold"/>
+                                    </Grid>
+                                    <Grid Canvas.Left="160" Canvas.Top="50"  Width="34" Height="34">
+                                        <Ellipse Fill="#30DC143C" Stroke="{StaticResource DarkRose}" StrokeThickness="2"/>
+                                        <TextBlock Text="+" Foreground="{StaticResource DarkRose}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   FontSize="16" FontWeight="Bold"/>
+                                    </Grid>
+                                    <Grid Canvas.Left="290" Canvas.Top="75"  Width="34" Height="34">
+                                        <Ellipse Fill="#30FF6B7A" Stroke="{StaticResource Rose}" StrokeThickness="2"/>
+                                        <TextBlock Text="+" Foreground="{StaticResource Rose}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   FontSize="16" FontWeight="Bold"/>
+                                    </Grid>
+                                    <Grid Canvas.Left="90"  Canvas.Top="80"  Width="34" Height="34">
+                                        <Ellipse Fill="#30C0392B" Stroke="{StaticResource Calm}" StrokeThickness="2"/>
+                                        <TextBlock Text="+" Foreground="{StaticResource Calm}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   FontSize="16" FontWeight="Bold"/>
+                                    </Grid>
+
+                                    <!-- Dot FANTASMA: posição bruta (com tremor) -->
+                                    <Ellipse x:Name="GhostDot" Width="10" Height="10"
+                                             Canvas.Left="-20" Canvas.Top="-20"
+                                             Opacity="0.45">
+                                        <Ellipse.Fill>
+                                            <SolidColorBrush Color="#FF3355"/>
+                                        </Ellipse.Fill>
+                                    </Ellipse>
+
+                                    <!-- Dot PRINCIPAL: posição filtrada (suave) -->
+                                    <Ellipse x:Name="CursorDot" Width="12" Height="12"
+                                             Canvas.Left="-20" Canvas.Top="-20">
+                                        <Ellipse.Fill>
+                                            <RadialGradientBrush>
+                                                <GradientStop Color="#FF6B7A" Offset="0"/>
+                                                <GradientStop Color="#DC143C" Offset="1"/>
+                                            </RadialGradientBrush>
+                                        </Ellipse.Fill>
+                                        <Ellipse.Effect>
+                                            <DropShadowEffect BlurRadius="8" ShadowDepth="0"
+                                                              Color="#FF3355" Opacity="0.9"/>
+                                        </Ellipse.Effect>
+                                    </Ellipse>
+
+                                    <TextBlock x:Name="CalibHint" Canvas.Left="80" Canvas.Top="55"
+                                               Text="👆 Mova o mouse aqui para calibrar"
+                                               Foreground="{StaticResource Overlay}" FontSize="11"/>
+                                </Canvas>
+                            </Border>
+
+                            <!-- Legenda dos dots -->
+                            <Grid Margin="0,6,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" Fill="#FF3355" Opacity="0.5"
+                                             VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <TextBlock Text="Bruto (tremor)" Foreground="{StaticResource Overlay}"
+                                               FontSize="10" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                    <Ellipse Width="8" Height="8" VerticalAlignment="Center" Margin="0,0,4,0">
+                                        <Ellipse.Fill>
+                                            <RadialGradientBrush>
+                                                <GradientStop Color="#FF6B7A" Offset="0"/>
+                                                <GradientStop Color="#DC143C" Offset="1"/>
+                                            </RadialGradientBrush>
+                                        </Ellipse.Fill>
+                                    </Ellipse>
+                                    <TextBlock Text="Filtrado (IA)" Foreground="{StaticResource Overlay}"
+                                               FontSize="10" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock x:Name="TxtCalibStatus" HorizontalAlignment="Right"
+                                           Foreground="{StaticResource Overlay}" FontSize="10"
+                                           Text="Aguardando..."/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ── Card: Configurações ── -->
+                    <Border Background="{StaticResource Surface0}" CornerRadius="10"
+                            Padding="14,12" Margin="0,0,0,10"
+                            BorderBrush="{StaticResource Blood}" BorderThickness="0,0,0,1">
+                        <StackPanel>
+                            <TextBlock Text="Configurações" Foreground="{StaticResource SubText}"
+                                       FontSize="12" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                            <Grid>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Iniciar com o Windows"
+                                               Foreground="{StaticResource SubText}" FontSize="12"/>
+                                    <TextBlock Text="Ativa o filtro automaticamente ao ligar o PC"
+                                               Foreground="{StaticResource Overlay}" FontSize="10" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <ToggleButton x:Name="TogStartup" HorizontalAlignment="Right"
+                                              Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center"
+                                              Checked="TogStartup_Checked" Unchecked="TogStartup_Unchecked"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ── Rodapé ── -->
+                    <Border Background="{StaticResource Mantle}" CornerRadius="8" Padding="10,8">
+                        <StackPanel>
+                            <TextBlock HorizontalAlignment="Center" Foreground="{StaticResource Overlay}"
+                                       FontSize="10" Text="Filtro Adaptativo de Kalman 2D  •  IA em tempo real"/>
+                            <TextBlock HorizontalAlignment="Center" Foreground="{StaticResource Surface1}"
+                                       FontSize="9" Margin="0,2,0,0"
+                                       Text="Trabalho de Conclusão de Curso  •  C# / WPF"/>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</Window>
